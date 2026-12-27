@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eee9df">
+  <meta name="description" content="2026年を一緒に過ごしてくれたあなたへ。">
+  <title>To you, 2026.</title>
+  <style>
+    :root {
+      --paper: #fbf9f4;
+      --paper-deep: #f2eee5;
+      --ink: #514b43;
+      --muted: #938a7c;
+      --line: rgba(107, 96, 80, .16);
+      --accent: #9b8870;
+      --shadow: 0 24px 70px rgba(61, 52, 40, .12);
+      --serif: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", "HGS明朝E", serif;
+      --sans: "Yu Gothic", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { min-height: 100%; background: #eee9df; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      font-family: var(--serif);
+      background:
+        radial-gradient(ellipse at 18% 12%, rgba(255,255,255,.78), transparent 42%),
+        radial-gradient(ellipse at 82% 88%, rgba(215,204,186,.35), transparent 44%),
+        #eee9df;
+      overflow-x: hidden;
+    }
+
+    button { font: inherit; }
+    .site-shell {
+      width: min(100%, 900px);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: clamp(22px, 5vw, 54px) 20px 34px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .top-note {
+      margin-bottom: 22px;
+      color: #9a9082;
+      font-family: var(--sans);
+      font-size: 10px;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+    }
+
+    .envelope-scene {
+      width: min(100%, 620px);
+      display: grid;
+      justify-items: center;
+      gap: 28px;
+      transition: opacity .55s ease, transform .55s ease;
+    }
+    .envelope-scene.is-hidden {
+      display: none;
+    }
+
+    .envelope {
+      position: relative;
+      width: min(82vw, 470px);
+      aspect-ratio: 1.55 / 1;
+      filter: drop-shadow(0 22px 26px rgba(67, 55, 39, .13));
+      perspective: 1100px;
+    }
+    .envelope-back {
+      position: absolute;
+      inset: 0;
+      border-radius: 5px;
+      background: #e4d9c8;
+    }
+    .letter-peek {
+      position: absolute;
+      z-index: 1;
+      left: 9%;
+      right: 9%;
+      top: 7%;
+      height: 85%;
+      padding-top: 13%;
+      background: #fbf9f4;
+      text-align: center;
+      color: #817462;
+      font-size: clamp(12px, 2.3vw, 16px);
+      letter-spacing: .14em;
+      transition: transform .85s cubic-bezier(.2,.75,.2,1);
+    }
+    .envelope-front {
+      position: absolute;
+      z-index: 3;
+      inset: 0;
+      background: #d8cbb8;
+      clip-path: polygon(0 0, 50% 57%, 100% 0, 100% 100%, 0 100%);
+      border-radius: 4px;
+    }
+    .envelope-fold-left, .envelope-fold-right {
+      position: absolute;
+      z-index: 4;
+      inset: 0;
+      background: #e8dece;
+    }
+    .envelope-fold-left { clip-path: polygon(0 0, 52% 58%, 0 100%); }
+    .envelope-fold-right { clip-path: polygon(100% 0, 48% 58%, 100% 100%); background: #e1d5c4; }
+    .envelope-flap {
+      position: absolute;
+      z-index: 5;
+      left: 0; top: 0;
+      width: 100%; height: 62%;
+      background: #d2c3ae;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform .72s ease;
+      backface-visibility: hidden;
+    }
+    .seal {
+      position: absolute;
+      z-index: 6;
+      left: 50%; top: 54%;
+      width: 43px; height: 43px;
+      transform: translate(-50%, -50%);
+      display: grid; place-items: center;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,.5);
+      background: #a9957b;
+      color: #f8f3e9;
+      font-size: 17px;
+      box-shadow: 0 4px 10px rgba(77, 63, 44, .16);
+      transition: opacity .35s ease, transform .35s ease;
+    }
+    .envelope.is-open .envelope-flap { transform: rotateX(180deg); z-index: 0; }
+    .envelope.is-open .letter-peek { transform: translateY(-23%); }
+    .envelope.is-open .seal { opacity: 0; transform: translate(-50%, -50%) scale(.6); }
+
+    .cover-title {
+      margin: 0;
+      font-size: clamp(27px, 6vw, 42px);
+      font-weight: 400;
+      letter-spacing: .11em;
+      text-align: center;
+    }
+    .cover-subtitle {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      letter-spacing: .11em;
+      text-align: center;
+    }
+    .open-button, .nav-button {
+      min-width: 150px;
+      padding: 12px 23px;
+      border: 1px solid rgba(121, 106, 84, .36);
+      border-radius: 2px;
+      background: rgba(251,249,244,.48);
+      color: #6f6252;
+      font-family: var(--sans);
+      font-size: 12px;
+      letter-spacing: .16em;
+      cursor: pointer;
+      transition: background .2s ease, border-color .2s ease, transform .2s ease;
+    }
+    .open-button:hover, .nav-button:hover:not(:disabled) {
+      background: rgba(255,255,255,.72);
+      border-color: rgba(121, 106, 84, .65);
+      transform: translateY(-1px);
+    }
+
+    .letter-stage {
+      width: min(100%, 680px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      animation: stageIn .7s ease both;
+    }
+    .letter-stage.is-visible { display: flex; }
+    @keyframes stageIn {
+      from { opacity: 0; transform: translateY(13px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .paper {
+      position: relative;
+      width: 100%;
+      min-height: clamp(430px, 66vh, 610px);
+      padding: clamp(32px, 7vw, 72px) clamp(25px, 9vw, 86px);
+      overflow: hidden;
+      background:
+        linear-gradient(rgba(255,255,255,.58), rgba(255,255,255,.58)),
+        repeating-linear-gradient(0deg, transparent 0, transparent 31px, rgba(148,133,111,.055) 32px),
+        var(--paper);
+      border: 1px solid rgba(147, 130, 104, .22);
+      box-shadow: var(--shadow);
+      animation: paperIn .55s cubic-bezier(.2,.7,.2,1) both;
+    }
+    @keyframes paperIn {
+      from { opacity: .35; transform: perspective(900px) rotateY(-5deg) translateX(12px); }
+      to { opacity: 1; transform: perspective(900px) rotateY(0) translateX(0); }
+    }
+    .paper::before {
+      content: "";
+      position: absolute;
+      inset: 13px;
+      border: 1px solid rgba(155,136,112,.11);
+      pointer-events: none;
+    }
+    .paper::after {
+      content: "";
+      position: absolute;
+      top: 0; right: 0;
+      width: 80px; height: 80px;
+      background: linear-gradient(225deg, rgba(219,210,195,.38) 0 49%, transparent 50%);
+      pointer-events: none;
+    }
+    .page-kicker {
+      margin: 0 0 18px;
+      color: #a39583;
+      font-family: var(--sans);
+      font-size: 10px;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+    }
+    .page-title {
+      margin: 0 0 38px;
+      color: #51493f;
+      font-size: clamp(23px, 5vw, 32px);
+      font-weight: 400;
+      letter-spacing: .12em;
+      line-height: 1.7;
+    }
+    .page-body {
+      color: #655d52;
+      font-size: clamp(14px, 2.2vw, 16px);
+      letter-spacing: .055em;
+      line-height: 2.35;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .page-body p { margin: 0 0 1.45em; }
+    .page-body .placeholder {
+      color: #a69b8c;
+      font-size: .92em;
+    }
+    /* 強調したい文章だけ、サイズを選んで大きくできます。 */
+    .page-body .text-small { font-size: .88em; }
+    .page-body .text-large { font-size: clamp(18px, 3vw, 22px); line-height: 2.05; }
+    .page-body .text-xlarge { font-size: clamp(22px, 4vw, 28px); line-height: 1.85; }
+    .page-number {
+      position: absolute;
+      bottom: 31px;
+      left: 0; right: 0;
+      color: #b0a594;
+      font-family: var(--sans);
+      font-size: 10px;
+      letter-spacing: .2em;
+      text-align: center;
+    }
+    .navigation {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 23px;
+    }
+    .nav-button { min-width: 112px; padding: 10px 14px; }
+    .nav-button:disabled { opacity: .28; cursor: default; }
+    .progress {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .progress-dot {
+      width: 5px; height: 5px;
+      border: 0; border-radius: 50%;
+      padding: 0;
+      background: #c8beaf;
+      cursor: pointer;
+      transition: transform .2s ease, background .2s ease;
+    }
+    .progress-dot[aria-current="step"] { background: #887761; transform: scale(1.55); }
+    .footer-note {
+      margin-top: 30px;
+      color: #a49a8c;
+      font-family: var(--sans);
+      font-size: 10px;
+      letter-spacing: .18em;
+      text-align: center;
+    }
+
+    .closing-mark {
+      margin-top: 28px;
+      color: #9e8d78;
+      font-size: 18px;
+      letter-spacing: .3em;
+    }
+
+    @media (max-width: 560px) {
+      .site-shell { justify-content: flex-start; padding-top: 58px; }
+      .top-note { margin-bottom: 35px; }
+      .paper { min-height: min(68vh, 570px); padding: 43px 29px 62px; }
+      .paper::before { inset: 9px; }
+      .page-title { margin-bottom: 27px; }
+      .page-body { line-height: 2.15; }
+      .navigation { margin-top: 17px; }
+      .nav-button { min-width: 92px; font-size: 10px; padding: 10px 8px; }
+      .footer-note { margin-top: 24px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="site-shell">
+    <div class="top-note">A little letter for you · 2026</div>
+
+    <section class="envelope-scene" id="cover" aria-labelledby="cover-title">
+      <div class="envelope" id="envelope" aria-hidden="true">
+        <div class="envelope-back"></div>
+        <div class="letter-peek">To you, with gratitude.</div>
+        <div class="envelope-front"></div>
+        <div class="envelope-fold-left"></div>
+        <div class="envelope-fold-right"></div>
+        <div class="envelope-flap"></div>
+        <div class="seal">便</div>
+      </div>
+      <div>
+        <h1 class="cover-title" id="cover-title">To you, 2026.</h1>
+        <p class="cover-subtitle">今年、一緒に過ごしてくれたあなたへ。</p>
+      </div>
+      <button class="open-button" id="open-letter" type="button">手紙を開く</button>
+    </section>
+
+    <section class="letter-stage" id="letter-stage" aria-label="手紙">
+      <article class="paper" id="paper" aria-live="polite">
+        <p class="page-kicker" id="page-kicker">A LETTER FOR YOU</p>
+        <h2 class="page-title" id="page-title">一年間ありがとう</h2>
+        <div class="page-body" id="page-body"></div>
+        <div class="page-number" id="page-number">01 / 04</div>
+      </article>
+      <nav class="navigation" aria-label="手紙のページ移動">
+        <button class="nav-button" id="previous-page" type="button">前のページ</button>
+        <div class="progress" id="progress" aria-label="ページ一覧"></div>
+        <button class="nav-button" id="next-page" type="button">次のページ</button>
+      </nav>
+      <div class="footer-note">TAKE YOUR TIME · READ AT YOUR OWN PACE</div>
+      <div class="closing-mark" id="closing-mark" hidden>✳</div>
+    </section>
+  </main>
+
+  <script>
+    /*
+      ───────────────────────────────────────────────
+      文章を入れる場所
+      下の pages の各 paragraphs に、自分の文章を入れてください。
+      通常の段落: "ここに文章を書く。"
+      段落全体を大きく: { text: "ここを大きく見せる。", size: "large" }
+      段落の途中だけ大きく: { parts: [
+        { text: "特に伝えたい一文", size: "large" },
+        { text: "の続きの文章。" }
+      ] }
+      size は "small" / "large" / "xlarge" から選べます。
+      改行を入れたい場合は、ひとつの文章の中で \n を使えます。
+      ───────────────────────────────────────────────
+    */
+    const pages = [
+      {
+        kicker: "A LETTER FOR YOU · 01",
+        title: "一年間ありがとう",
+        paragraphs: [
+          "今年は二人でたくさんいろんなとこに行った年だったね。",
+          "かなが横で楽しそうにしてくれるから運転が楽しい",
+          "またどこか連れて行ってほしかったら行ってね",
+          "どこにだって連れていく"
+        ]
+      },
+      {
+        kicker: "A LETTER FOR YOU · 02",
+        title: "来年もよろしく",
+        paragraphs: [
+          "来年は三月まではたくさんあそぼ",
+          "四月からは少し遠くなっちゃうけど",
+          "呼んでくれたらすぐにでも会いに行く"
+        ]
+      },
+      {
+        kicker: "A LETTER FOR YOU · 04",
+        title: "最後に",
+        paragraphs: [
+          "前のとこにも書いたけど四月から離れる",
+          "でもずっとかなのことを考えてるし",
+          {
+          parts:[
+            {text: "かなのことがずっと大好き\n",size: "xlarge"},
+            {text: "よんでくれてありがとう"},
+          ]}
+        ]
+      }
+    ];
+
+    const cover = document.getElementById("cover");
+    const envelope = document.getElementById("envelope");
+    const openButton = document.getElementById("open-letter");
+    const stage = document.getElementById("letter-stage");
+    const paper = document.getElementById("paper");
+    const kicker = document.getElementById("page-kicker");
+    const title = document.getElementById("page-title");
+    const body = document.getElementById("page-body");
+    const pageNumber = document.getElementById("page-number");
+    const previousButton = document.getElementById("previous-page");
+    const nextButton = document.getElementById("next-page");
+    const progress = document.getElementById("progress");
+    const closingMark = document.getElementById("closing-mark");
+
+    let currentPage = 0;
+
+    function renderPage(index) {
+      currentPage = Math.max(0, Math.min(index, pages.length - 1));
+      const page = pages[currentPage];
+
+      kicker.textContent = page.kicker || "A LETTER FOR YOU";
+      title.textContent = page.title || "";
+      body.replaceChildren();
+
+      (page.paragraphs || []).forEach((paragraph) => {
+        const p = document.createElement("p");
+        const placeholderText = typeof paragraph === "string"
+          ? paragraph
+          : (paragraph.text || (paragraph.parts || []).map((part) => part.text || "").join(""));
+
+        const sizeClass = (size) => {
+          if (["small", "large", "xlarge"].includes(size)) return `text-${size}`;
+          return "";
+        };
+
+        if (typeof paragraph === "string") {
+          p.textContent = paragraph;
+        } else if (paragraph && Array.isArray(paragraph.parts)) {
+          paragraph.parts.forEach((part) => {
+            const span = document.createElement("span");
+            span.textContent = part.text || "";
+            const className = sizeClass(part.size);
+            if (className) span.classList.add(className);
+            p.appendChild(span);
+          });
+        } else if (paragraph && typeof paragraph === "object") {
+          p.textContent = paragraph.text || "";
+          const className = sizeClass(paragraph.size);
+          if (className) p.classList.add(className);
+        }
+
+        if (placeholderText.startsWith("ここに、") || placeholderText.startsWith("段落を分けたい") || placeholderText.startsWith("このページが不要") || placeholderText.startsWith("これからの二人について") || placeholderText.startsWith("読んでくれてありがとう")) {
+          p.classList.add("placeholder");
+        }
+        body.appendChild(p);
+      });
+
+      pageNumber.textContent = `${String(currentPage + 1).padStart(2, "0")} / ${String(pages.length).padStart(2, "0")}`;
+      previousButton.disabled = currentPage === 0;
+      nextButton.textContent = currentPage === pages.length - 1 ? "最初に戻る" : "次のページ";
+      closingMark.hidden = currentPage !== pages.length - 1;
+
+      progress.replaceChildren();
+      pages.forEach((item, i) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "progress-dot";
+        dot.setAttribute("aria-label", `${i + 1}ページ目：${item.title}`);
+        if (i === currentPage) dot.setAttribute("aria-current", "step");
+        dot.addEventListener("click", () => renderPage(i));
+        progress.appendChild(dot);
+      });
+
+      // ページを切り替えるたびに、紙が静かに現れる。
+      paper.style.animation = "none";
+      void paper.offsetWidth;
+      paper.style.animation = "paperIn .55s cubic-bezier(.2,.7,.2,1) both";
+    }
+
+    openButton.addEventListener("click", () => {
+      envelope.classList.add("is-open");
+      openButton.disabled = true;
+      window.setTimeout(() => {
+        cover.classList.add("is-hidden");
+        stage.classList.add("is-visible");
+        renderPage(0);
+      }, 650);
+    });
+
+    previousButton.addEventListener("click", () => renderPage(currentPage - 1));
+    nextButton.addEventListener("click", () => {
+      if (currentPage === pages.length - 1) {
+        stage.classList.remove("is-visible");
+        cover.classList.remove("is-hidden");
+        envelope.classList.remove("is-open");
+        openButton.disabled = false;
+      } else {
+        renderPage(currentPage + 1);
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (!stage.classList.contains("is-visible")) return;
+      if (event.key === "ArrowRight") renderPage(currentPage + 1);
+      if (event.key === "ArrowLeft") renderPage(currentPage - 1);
+    });
+  </script>
+</body>
+</html>
